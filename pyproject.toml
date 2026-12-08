@@ -4,10 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "asset-harvester"
-version = "0.1.0"
-description = "Reproducible Playwright collection pipeline with transactional checkpoints"
+version = "0.2.0"
+description = "Browser collection, incremental asset warehouse and bitmap analytics"
 requires-python = ">=3.10"
-dependencies = ["playwright>=1.50,<2"]
+dependencies = ["playwright>=1.50,<2", "pyroaring>=1,<2"]
 [project.optional-dependencies]
 test = ["pytest==8.4.2"]
 [project.scripts]
@@ -17,3 +17,6 @@ where = ["src"]
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]
+
+[tool.setuptools.package-data]
+asset_harvester = ["*.sql"]

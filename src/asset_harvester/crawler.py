@@ -141,7 +141,7 @@ def collect(url, output, *, mode="api", category="all", max_pages=None,
                             raise DataError("non-monotonic page cursor")
                         if not payload["items"] and nxt is not None:
                             raise DataError("empty intermediate page")
-                        store.save(payload["items"], nxt, payload["total"])
+                        store.save(payload["items"], nxt, payload["total"], raw_payload=payload)
                         stats["pages"] += 1
                         event("page_committed", page=n, records=len(payload["items"]), next_page=nxt)
                         if max_pages is not None and stats["pages"] >= max_pages:
@@ -153,6 +153,7 @@ def collect(url, output, *, mode="api", category="all", max_pages=None,
             stats.update(count=store.count(), complete=store.next_page is None,
                          duration_seconds=round(time.monotonic() - started, 3))
             store.export(output / "assets.json")
+            store.export_snapshot(output, scope=category)
             (output / "report.json").write_text(json.dumps(stats, indent=2), encoding="utf-8")
             event("finished", **stats)
             return stats

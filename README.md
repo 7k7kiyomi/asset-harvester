@@ -1,19 +1,29 @@
 # AssetHarvester
-### 可恢复的素材元数据采集与质量核验
+### 素材元数据采集、增量数仓与质量分析
 
-Python · Playwright · SQLite · pytest
+Python · Playwright · SQLite · Roaring Bitmap · SQL
 
-基于 Python 和 Playwright 的素材元数据采集工具，支持登录、筛选、接口发现、分页采集、数据校验与断点恢复。项目自带本地素材目录服务，可复现会话过期、限流和服务端故障。
+AssetHarvester 将浏览器采集、原始快照、数仓分层、属性历史和统计报表串成可恢复的数据流水线。支持接口与 DOM 两种采集路径，使用本地动态素材服务复现会话失效、限流和服务端故障。
 
-## 解决什么问题
+## 数据流程
 
-一次性脚本容易在登录过期、限流或中断后漏页、重复写入，且难以证明结果完整。本项目把**每页数据和下一页游标放进同一 SQLite 事务**，通过唯一键去重和最终数量核对保证本地演示快照完整；异常留下可恢复检查点及 JSONL 事件。
+```text
+Playwright 登录 / 筛选 / 分页
+           ↓
+原始页与采集检查点同事务落盘
+           ↓
+ODS  原始响应、批次、来源、业务日期
+           ↓ 完整性 / 字段 / 唯一键校验
+DWD  每日素材明细 + 稳定 ID 字典 + SCD2 属性历史
+           ↓ SQL 聚合 / Roaring 每日集合
+DWS  每日分类指标与素材集合
+           ↓
+ADS  来源日指标、JSON / CSV / HTML 报表
+```
 
-## 事务与恢复
+数仓使用 SQLite 本地运行。数仓分层是数据模型，运行时不依赖 Hive、Spark 或 Hadoop 集群。
 
-“重试请求”与“推进业务进度”必须分开。若先保存进度再落数据，崩溃会漏采；反过来则可能重采。本项目允许页面重放，用 upsert 消除重复影响，并原子提交数据与进度。会话失效时重新经过带 CSRF 校验的表单登录，再从未提交页继续。测试会让第二页依次返回 **401 → 429 → 503 → 200**，核对最终仍为 30 条唯一素材。
-
-## 快速运行
+## 快速开始
 
 Python 3.10+。在项目根目录执行：
 
@@ -21,25 +31,48 @@ Python 3.10+。在项目根目录执行：
 python -m venv .venv
 # Linux/macOS
 source .venv/bin/activate
-# Windows PowerShell 改用：.venv\Scripts\Activate.ps1
+# Windows PowerShell: .venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 python -m pip install -e ".[test]"
 python -m playwright install chromium
-python -m asset_harvester demo --output data/first-run
+python -m asset_harvester pipeline-demo --output data/warehouse-demo
 python -m pytest -q
 ```
 
-一条 demo 命令自动启动本地站点、运行 Chromium、注入故障并生成：
-- `assets.db`：SQLite 结果和检查点。
-- `assets.json`：按 ID 排序的素材记录。
-- `events.jsonl`：登录、重试、页面提交、停止事件；不记录 Cookie。
-- `report.json`：本次运行页数、重试次数、登录次数、累计记录数、是否完成和耗时。
+`pipeline-demo` 会启动三次本地素材服务，通过真实 Chromium 采集三份日快照，依次入仓并生成报表。业务日期固定为 2026-12-01 至 2026-12-03，用于确定性测试；实际采集时间保留在事件日志和批次元数据中。
 
-每次 `demo` 使用随机端口；不指定 `--output` 时自动创建唯一的 `data/demo-<run-id>` 目录。显式指定 `--output` 时，**请使用新的输出目录**。需要演示跨进程续跑时使用下面的固定站点命令。
+| 指标 | 第一天 | 第二天 | 第三天 |
+|---|---:|---:|---:|
+| 当日观测素材 | 30 | 30 | 31 |
+| 历史首次发现 | 30 | 1 | 1 |
+| 属性发生变化 | 0 | 1 | 1 |
 
-## 三分钟演示：中断与恢复
+三天累计观测 91 条，去重后共有 32 个素材；三天都出现的有 29 个。第二天移除素材 002、新增 031、修改素材 001 面数；第三天新增 032、修改素材 003 许可证。第二天采集注入 401、429、503 故障。
 
-终端 A 保持运行：
+## 输出
+
+```text
+data/warehouse-demo/
+  warehouse.db                      # ODS、DWD、DWS、ADS 与批次审计
+  collector/<run-id>/<business-date>/
+    assets.db                       # 采集结果、原始页和恢复检查点
+    assets.json                     # 标准字段导出
+    raw_pages.json                  # 原始响应页，保留额外字段
+    manifest.json                   # 来源、范围、完整状态、数量
+    events.jsonl                    # 登录、重试、页面提交、停止事件
+    report.json                     # 本次采集统计
+  reports/
+    index.html                      # 可直接打开的分析报表
+    daily.csv                       # 来源每日指标
+    summary.json                    # 分层汇总与批次状态
+    bitmap.json                     # SQL / Bitmap 集合核对
+```
+
+重复运行同一 `pipeline-demo --output` 会重新采集并校验内容指纹，已成功入仓的相同日快照不会重复发布。每次采集尝试保存在独立 run-id 目录。
+
+## 独立采集与入仓
+
+终端 A：
 
 ```bash
 python -m asset_harvester.demo --scenario chaos --port 8765
@@ -48,68 +81,82 @@ python -m asset_harvester.demo --scenario chaos --port 8765
 终端 B：
 
 ```bash
-# 只提交第一页，留下 page=2 的检查点
-python -m asset_harvester collect --output data/resume --max-pages 1
-# 重开浏览器，重新登录，从第二页继续；经历 401/429/503 后完成
-python -m asset_harvester collect --output data/resume
-# 完成任务再运行，直接导出已有结果，不重复采集
-python -m asset_harvester collect --output data/resume
+python -m asset_harvester collect --output data/day1 --max-pages 1
+python -m asset_harvester collect --output data/day1
+python -m asset_harvester warehouse-load --input data/day1 --warehouse data/catalog.db --source local-catalog --date 2026-12-01
+python -m asset_harvester warehouse-report --warehouse data/catalog.db --output data/catalog-report
 ```
 
-第二条命令预期累计 30 条，`complete: true`。输出目录绑定来源 URL 和分类，换来源或分类请换目录。目录完成后代表固定快照；刷新采集同样使用新目录。单个输出目录只支持一个采集进程。
+只有完整的全分类快照可发布。部分采集或分类筛选快照会保留原始审计记录，但不会进入分析层。`--source` 是稳定业务来源标识，与临时 HTTP 端口分离；不同数据源使用不同标识。
 
-## DOM 与接口两种模式
+DOM 路径与浏览器可视化：
 
 ```bash
-python -m asset_harvester demo --scenario normal --mode dom --output data/dom-run
-python -m asset_harvester demo --scenario normal --category furniture --output data/furniture-run
+python -m asset_harvester demo --scenario normal --mode dom --output data/dom
+python -m asset_harvester pipeline-demo --output data/visible --headed
 ```
 
-接口模式：浏览器填表登录、选择分类并点击筛选；通过 `expect_response` 捕获真实请求，再使用 `context.request` 共享 Cookie 分页。
-DOM 模式：在页面中执行其分页函数，使用 CSS `article.asset` 和相对 XPath `.//h2` 抽取，并逐页比对接口结果。
-`--headed` 可显示浏览器窗口（需完整 Chromium 安装和图形环境）。
+接口路径使用 `expect_response` 观察筛选请求，通过 `context.request` 复用会话；DOM 路径使用 CSS 与相对 XPath 提取，并与接口数据核对。DOM 解析失败会停止当前页提交。
 
-## 可靠性策略
+## 跨天集合查询
 
-| 情况 | 行为 | 检查点 |
-|---|---|---|
-| 401 登录失效 | 有限次数重新表单登录 | 当前页保持 |
-| 429 限流 | 优先遵守 Retry-After；支持秒数/HTTP 日期 | 当前页保持 |
-| 500/502/503/504、浏览器传输异常 | 指数退避加抖动，最多 4 次重试 | 当前页保持 |
-| Retry-After 超过 60 秒 | 停止，交给运维稍后恢复 | 当前页保持 |
-| 403 | 停止并产生 halt 事件 | 当前页保持 |
-| 字段错误、重复 ID、游标倒退、总数变化 | 停止，整页不提交 | 当前页保持 |
-| 最后一页去重总数不匹配 | 事务回滚并停止 | 当前页保持 |
-| 任务中断 | 从最后已提交页之后恢复 | 数据和游标同事务 |
+```bash
+python -m asset_harvester warehouse-bitmap --warehouse data/warehouse-demo/warehouse.db --source demo-catalog --start 2026-12-01 --end 2026-12-03 --operation union
+python -m asset_harvester warehouse-bitmap --warehouse data/warehouse-demo/warehouse.db --source demo-catalog --start 2026-12-01 --end 2026-12-03 --operation intersection
+python -m asset_harvester warehouse-bitmap --warehouse data/warehouse-demo/warehouse.db --source demo-catalog --start 2026-12-01 --end 2026-12-03 --operation difference
+```
 
-默认并发为 1；成功页面之间限速。CLI 停止时返回非零退出码，便于调度器告警。当前告警为本地事件与退出码，未接入邮件、飞书或 Prometheus。
+- `union`：区间内至少出现一次；演示结果 32。
+- `intersection`：区间每天都出现；演示结果 29。
+- `difference`：末日集合减首日集合；演示结果 2，不代表历史首次发现。
+- `--category furniture`：按每日观测分类筛选；每天必须存在成功快照，缺日会拒绝查询。
 
-## 适用范围
+每次查询均比较 SQL 与 Bitmap 的完整成员集合，返回成员、数量、序列化读取字节数和两条查询路径耗时。小规模样例不保证 Bitmap 更快，不据此推导生产性能。
 
-当前适配器仅支持本机 HTTP 素材服务，使用合成元数据验证采集流程。单个输出目录只支持一个采集进程；代理池、账号池、验证码处理、对象存储和分布式任务协调未实现。接入其他数据源需要新增适配器并补充对应测试。
+## 可靠性与质量
 
-## 工程结构
+| 环节 | 处理 |
+|---|---|
+| 采集分页 | 数据、原始页与下一页游标同一事务提交 |
+| 401 | 有限重登，不推进失败页 |
+| 429 / 5xx | Retry-After 或指数退避；重试预算耗尽后停止 |
+| 403 / DOM 失效 | 停止，保留已提交进度 |
+| 原始入仓 | ODS 与批次元数据先持久化；校验失败保留审计 |
+| 分层发布 | ID 字典、历史、DWD、DWS 与成功状态同事务提交 |
+| 重跑 | 同源、同日、同指纹幂等；同日不同内容拒绝 |
+| 日期与补数 | 按来源递增入仓；迟到更正需重建独立仓库 |
+| 数量核对 | 原始条数、去重条数、明细条数、分类汇总与集合数量一致 |
+
+详见[数据模型与指标](docs/warehouse.md)、[运维手册](docs/runbook.md)、[验证记录](docs/validation.md)。
+
+## 实现范围
+
+本地采集适配器仅连接 localhost / 127.0.0.1，演示素材为合成元数据。字段历史只表达属性变化：当天未观测到某素材不等于删除，是否出现应查询每日明细。
+
+当前没有外站适配、账号池、代理池、分布式 worker、对象存储和实时 CDC。SQLite 为单写者架构；首次接口发现时的浏览器操作超时会停止，数据库初始化失败可能发生在事件日志建立之前。旧采集目录若缺少原始页证据，需要使用新目录重新采集。
+
+## 代码结构
 
 ```text
 src/asset_harvester/
-  demo.py       # 本地动态站、CSRF 登录、故障注入
-  crawler.py    # Playwright 采集与恢复策略
-  store.py      # 校验、幂等写入、事务检查点、导出
-  __main__.py   # 一键演示与固定目标采集 CLI
-tests/          # 持久化与真实 Chromium 测试
-docs/           # 运维手册与验证记录
-examples/       # 实测合成数据与事件示例
+  crawler.py / store.py       # 浏览器采集、原始页、断点
+  demo.py / pipeline.py       # 本地动态服务与三日流水线
+  warehouse_schema.sql        # 分层表、约束与应用视图
+  warehouse.py                # 批次入库、校验、增量与属性历史
+  bitmap.py                   # 每日集合与 SQL 对照
+  reporting.py                # JSON、CSV、HTML 输出
+  __main__.py                 # 命令行入口
+tests/                        # 采集、数仓、集合与报表测试
+examples/warehouse/           # 合成演示的实际输出
 ```
 
 ## Docker
 
 ```bash
 docker build -t asset-harvester .
-docker run --rm --init --ipc=host asset-harvester
+docker run --rm --init --ipc=host asset-harvester python -m asset_harvester pipeline-demo
 ```
 
-输出默认位于容器的 `/app/data/demo-<run-id>`，容器退出后删除。需要保留时挂载主机目录到 `/app/data`，并为不同 demo 运行指定不同子目录。Docker 配置已提供；本地未安装 Docker，构建结果以实际 CI/部署验证为准。
+容器输出位于 `/app/data`。保留结果需挂载该目录。Dockerfile 已提供，容器构建验证状态见验证记录。
 
-阅读 [运维手册](docs/runbook.md)和[验证记录](docs/validation.md)。
-
-技术依据：[Playwright 会话共享与 API 测试](https://playwright.dev/python/docs/api-testing)、[APIRequestContext](https://playwright.dev/python/docs/api/class-apirequestcontext)、[等待网络响应](https://playwright.dev/python/docs/api/class-page#page-expect-response)。
+技术参考：[Playwright API testing](https://playwright.dev/python/docs/api-testing)、[SQLite transactions](https://www.sqlite.org/lang_transaction.html)、[PyRoaring API](https://pyroaringbitmap.readthedocs.io/en/latest/)。

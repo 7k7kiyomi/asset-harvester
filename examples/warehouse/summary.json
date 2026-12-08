@@ -1,0 +1,123 @@
+{
+  "historical_distinct": 32,
+  "history_versions": 34,
+  "successful_batches": 3,
+  "failed_batches": 0,
+  "daily": [
+    {
+      "source": "demo-catalog",
+      "business_date": "2026-12-01",
+      "batch_id": "274a5eb36d6840a9b46ef6e460d79e72114c98f315cf91498f0253c57151e3da",
+      "asset_count": 30,
+      "new_count": 30,
+      "updated_count": 0,
+      "total_triangles": 32205,
+      "avg_triangles": 1073.5
+    },
+    {
+      "source": "demo-catalog",
+      "business_date": "2026-12-02",
+      "batch_id": "28371d272e4c2451fce52bb9fb40389d546ab80659355d05de881e15eb377713",
+      "asset_count": 30,
+      "new_count": 1,
+      "updated_count": 1,
+      "total_triangles": 33378,
+      "avg_triangles": 1112.6
+    },
+    {
+      "source": "demo-catalog",
+      "business_date": "2026-12-03",
+      "batch_id": "f853d6f9a823da89719156ba284ce8559dd148b5254779cbc01018d7f52eac3c",
+      "asset_count": 31,
+      "new_count": 1,
+      "updated_count": 1,
+      "total_triangles": 35062,
+      "avg_triangles": 1131.032258064516
+    }
+  ],
+  "categories": [
+    {
+      "source": "demo-catalog",
+      "business_date": "2026-12-01",
+      "category": "furniture",
+      "asset_count": 15,
+      "new_count": 15,
+      "updated_count": 0,
+      "total_triangles": 15825,
+      "avg_triangles": 1055.0
+    },
+    {
+      "source": "demo-catalog",
+      "business_date": "2026-12-01",
+      "category": "nature",
+      "asset_count": 15,
+      "new_count": 15,
+      "updated_count": 0,
+      "total_triangles": 16380,
+      "avg_triangles": 1092.0
+    },
+    {
+      "source": "demo-catalog",
+      "business_date": "2026-12-02",
+      "category": "furniture",
+      "asset_count": 16,
+      "new_count": 1,
+      "updated_count": 1,
+      "total_triangles": 17572,
+      "avg_triangles": 1098.25
+    },
+    {
+      "source": "demo-catalog",
+      "business_date": "2026-12-02",
+      "category": "nature",
+      "asset_count": 14,
+      "new_count": 0,
+      "updated_count": 0,
+      "total_triangles": 15806,
+      "avg_triangles": 1129.0
+    },
+    {
+      "source": "demo-catalog",
+      "business_date": "2026-12-03",
+      "category": "furniture",
+      "asset_count": 16,
+      "new_count": 0,
+      "updated_count": 1,
+      "total_triangles": 17572,
+      "avg_triangles": 1098.25
+    },
+    {
+      "source": "demo-catalog",
+      "business_date": "2026-12-03",
+      "category": "nature",
+      "asset_count": 15,
+      "new_count": 1,
+      "updated_count": 0,
+      "total_triangles": 17490,
+      "avg_triangles": 1166.0
+    }
+  ],
+  "batches": [
+    {
+      "source": "demo-catalog",
+      "business_date": "2026-12-01",
+      "status": "success",
+      "records": 30,
+      "error": null
+    },
+    {
+      "source": "demo-catalog",
+      "business_date": "2026-12-02",
+      "status": "success",
+      "records": 30,
+      "error": null
+    },
+    {
+      "source": "demo-catalog",
+      "business_date": "2026-12-03",
+      "status": "success",
+      "records": 31,
+      "error": null
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+﻿source,business_date,asset_count,new_count,updated_count,total_triangles,avg_triangles
+demo-catalog,2026-12-01,30,30,0,32205,1073.5
+demo-catalog,2026-12-02,30,1,1,33378,1112.6
+demo-catalog,2026-12-03,31,1,1,35062,1131.032258064516

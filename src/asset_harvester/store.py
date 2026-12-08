@@ -21,6 +21,7 @@ class Store:
         self.db.execute("PRAGMA journal_mode=WAL")
         self.db.execute("PRAGMA synchronous=FULL")
         self.db.executescript("""
+            CREATE TABLE IF NOT EXISTS raw_pages(page INTEGER PRIMARY KEY, payload TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS assets(id TEXT PRIMARY KEY, payload TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS progress(singleton INTEGER PRIMARY KEY CHECK(singleton=1),
                 source TEXT NOT NULL, next_page INTEGER, total INTEGER);
@@ -39,11 +40,13 @@ class Store:
     def count(self):
         return self.db.execute("SELECT COUNT(*) FROM assets").fetchone()[0]
 
-    def save(self, items, next_page, total=None):
+    def save(self, items, next_page, total=None, *, raw_payload=None):
         cleaned = [validate(item) for item in items]
         if len({x["id"] for x in cleaned}) != len(cleaned):
             raise DataError("duplicate IDs within page")
         with self.db:
+            if raw_payload is not None:
+                self.db.execute("INSERT OR REPLACE INTO raw_pages VALUES(?,?)", (self.next_page, json.dumps(raw_payload,ensure_ascii=False)))
             old_total = self.db.execute("SELECT total FROM progress").fetchone()[0]
             if total is not None and old_total is not None and total != old_total:
                 raise DataError("source total changed; restart with a fresh snapshot")
@@ -59,6 +62,18 @@ class Store:
         temp = target.with_suffix(".tmp")
         temp.write_text(json.dumps(records, ensure_ascii=False, indent=2), encoding="utf-8")
         temp.replace(target)
+
+    def export_snapshot(self, directory, scope="all"):
+        directory = Path(directory)
+        source, next_page, total = self.db.execute("SELECT source,next_page,total FROM progress").fetchone()
+        pages = [{"page":r[0],"payload":json.loads(r[1])} for r in self.db.execute("SELECT page,payload FROM raw_pages ORDER BY page")]
+        manifest = {"format_version":1,"source":source,"scope":scope,"complete":next_page is None,
+                    "count":self.count(),"total":total}
+        for name, data in (("raw_pages.json",pages),("manifest.json",manifest)):
+            target = directory / name
+            temp = target.with_suffix(".tmp")
+            temp.write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding="utf-8")
+            temp.replace(target)
 
     def __enter__(self):
         return self

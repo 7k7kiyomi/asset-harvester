@@ -47,7 +47,8 @@ document.querySelector('#apply').onclick=()=>loadPage(1);
 document.querySelector('#next').onclick=()=>loadPage(current+1);
 </script>"""
 
-def make_server(host="127.0.0.1", port=8765, scenario="normal"):
+def make_server(host="127.0.0.1", port=8765, scenario="normal", *, assets=None):
+    catalog = ASSETS if assets is None else assets
     sessions, csrf_tokens, attempts = set(), set(), {}
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args):
@@ -76,7 +77,7 @@ def make_server(host="127.0.0.1", port=8765, scenario="normal"):
                 return self.reply(200, LOGIN.replace("TOKEN", token), "text/html",
                                   {"Set-Cookie": f"csrf={token}; HttpOnly; SameSite=Strict; Path=/"})
             if parsed.path == "/app":
-                return self.reply(200, APP, "text/html")
+                return self.reply(200, APP.replace("30 synthetic", f"{len(catalog)} synthetic"), "text/html")
             if parsed.path == "/robots.txt":
                 return self.reply(200, "User-agent: *\nAllow: /\n", "text/plain")
             if parsed.path != "/api/assets":
@@ -106,7 +107,7 @@ def make_server(host="127.0.0.1", port=8765, scenario="normal"):
                         sessions.discard(sid)
                     return self.reply(status, {"error": "injected fault"},
                                       headers={"Retry-After": "0.01"} if status == 429 else {})
-            selected = [dict(a) for a in ASSETS if category == "all" or a["category"] == category]
+            selected = [dict(a) for a in catalog if category == "all" or a["category"] == category]
             batch = selected[(page-1)*10:page*10]
             if scenario == "malformed" and page == 2:
                 batch[0]["triangles"] = -1
