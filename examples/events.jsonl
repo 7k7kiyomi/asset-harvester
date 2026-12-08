@@ -1,0 +1,10 @@
+{"time": "2026-12-08T06:31:03.474422+00:00", "event": "login", "count": 1}
+{"time": "2026-12-08T06:31:03.530793+00:00", "event": "discovered", "method": "GET", "endpoint": "/api/assets"}
+{"time": "2026-12-08T06:31:03.565676+00:00", "event": "page_committed", "page": 1, "records": 10, "next_page": 2}
+{"time": "2026-12-08T06:31:03.687689+00:00", "event": "retry", "page": 2, "status": 401, "attempt": 1}
+{"time": "2026-12-08T06:31:03.898299+00:00", "event": "login", "count": 2}
+{"time": "2026-12-08T06:31:03.909272+00:00", "event": "retry", "page": 2, "status": 429, "attempt": 2}
+{"time": "2026-12-08T06:31:03.934923+00:00", "event": "retry", "page": 2, "status": 503, "attempt": 3}
+{"time": "2026-12-08T06:31:04.435656+00:00", "event": "page_committed", "page": 2, "records": 10, "next_page": 3}
+{"time": "2026-12-08T06:31:04.557646+00:00", "event": "page_committed", "page": 3, "records": 10, "next_page": null}
+{"time": "2026-12-08T06:31:04.665188+00:00", "event": "finished", "pages": 3, "retries": 3, "logins": 2, "count": 30, "complete": true, "duration_seconds": 2.391}

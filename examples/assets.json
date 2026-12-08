@@ -1,0 +1,212 @@
+[
+  {
+    "id": "asset-001",
+    "name": "Demo mesh 1",
+    "category": "furniture",
+    "license": "CC0",
+    "triangles": 537
+  },
+  {
+    "id": "asset-002",
+    "name": "Demo mesh 2",
+    "category": "nature",
+    "license": "CC0",
+    "triangles": 574
+  },
+  {
+    "id": "asset-003",
+    "name": "Demo mesh 3",
+    "category": "furniture",
+    "license": "CC0",
+    "triangles": 611
+  },
+  {
+    "id": "asset-004",
+    "name": "Demo mesh 4",
+    "category": "nature",
+    "license": "CC0",
+    "triangles": 648
+  },
+  {
+    "id": "asset-005",
+    "name": "Demo mesh 5",
+    "category": "furniture",
+    "license": "CC0",
+    "triangles": 685
+  },
+  {
+    "id": "asset-006",
+    "name": "Demo mesh 6",
+    "category": "nature",
+    "license": "CC0",
+    "triangles": 722
+  },
+  {
+    "id": "asset-007",
+    "name": "Demo mesh 7",
+    "category": "furniture",
+    "license": "CC0",
+    "triangles": 759
+  },
+  {
+    "id": "asset-008",
+    "name": "Demo mesh 8",
+    "category": "nature",
+    "license": "CC0",
+    "triangles": 796
+  },
+  {
+    "id": "asset-009",
+    "name": "Demo mesh 9",
+    "category": "furniture",
+    "license": "CC0",
+    "triangles": 833
+  },
+  {
+    "id": "asset-010",
+    "name": "Demo mesh 10",
+    "category": "nature",
+    "license": "CC0",
+    "triangles": 870
+  },
+  {
+    "id": "asset-011",
+    "name": "Demo mesh 11",
+    "category": "furniture",
+    "license": "CC0",
+    "triangles": 907
+  },
+  {
+    "id": "asset-012",
+    "name": "Demo mesh 12",
+    "category": "nature",
+    "license": "CC0",
+    "triangles": 944
+  },
+  {
+    "id": "asset-013",
+    "name": "Demo mesh 13",
+    "category": "furniture",
+    "license": "CC0",
+    "triangles": 981
+  },
+  {
+    "id": "asset-014",
+    "name": "Demo mesh 14",
+    "category": "nature",
+    "license": "CC0",
+    "triangles": 1018
+  },
+  {
+    "id": "asset-015",
+    "name": "Demo mesh 15",
+    "category": "furniture",
+    "license": "CC0",
+    "triangles": 1055
+  },
+  {
+    "id": "asset-016",
+    "name": "Demo mesh 16",
+    "category": "nature",
+    "license": "CC0",
+    "triangles": 1092
+  },
+  {
+    "id": "asset-017",
+    "name": "Demo mesh 17",
+    "category": "furniture",
+    "license": "CC0",
+    "triangles": 1129
+  },
+  {
+    "id": "asset-018",
+    "name": "Demo mesh 18",
+    "category": "nature",
+    "license": "CC0",
+    "triangles": 1166
+  },
+  {
+    "id": "asset-019",
+    "name": "Demo mesh 19",
+    "category": "furniture",
+    "license": "CC0",
+    "triangles": 1203
+  },
+  {
+    "id": "asset-020",
+    "name": "Demo mesh 20",
+    "category": "nature",
+    "license": "CC0",
+    "triangles": 1240
+  },
+  {
+    "id": "asset-021",
+    "name": "Demo mesh 21",
+    "category": "furniture",
+    "license": "CC0",
+    "triangles": 1277
+  },
+  {
+    "id": "asset-022",
+    "name": "Demo mesh 22",
+    "category": "nature",
+    "license": "CC0",
+    "triangles": 1314
+  },
+  {
+    "id": "asset-023",
+    "name": "Demo mesh 23",
+    "category": "furniture",
+    "license": "CC0",
+    "triangles": 1351
+  },
+  {
+    "id": "asset-024",
+    "name": "Demo mesh 24",
+    "category": "nature",
+    "license": "CC0",
+    "triangles": 1388
+  },
+  {
+    "id": "asset-025",
+    "name": "Demo mesh 25",
+    "category": "furniture",
+    "license": "CC0",
+    "triangles": 1425
+  },
+  {
+    "id": "asset-026",
+    "name": "Demo mesh 26",
+    "category": "nature",
+    "license": "CC0",
+    "triangles": 1462
+  },
+  {
+    "id": "asset-027",
+    "name": "Demo mesh 27",
+    "category": "furniture",
+    "license": "CC0",
+    "triangles": 1499
+  },
+  {
+    "id": "asset-028",
+    "name": "Demo mesh 28",
+    "category": "nature",
+    "license": "CC0",
+    "triangles": 1536
+  },
+  {
+    "id": "asset-029",
+    "name": "Demo mesh 29",
+    "category": "furniture",
+    "license": "CC0",
+    "triangles": 1573
+  },
+  {
+    "id": "asset-030",
+    "name": "Demo mesh 30",
+    "category": "nature",
+    "license": "CC0",
+    "triangles": 1610
+  }
+]
