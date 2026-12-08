@@ -2,7 +2,7 @@
 
 ## 本地运行
 
-日期：2026-12-08。Windows / Python 3.10 / Playwright 1.65.3 / Chromium 159.0.8154.6 / PyRoaring 1.2.0 / pytest 8.4.2。
+验证环境：Windows / Python 3.10 / Playwright 1.65.3 / Chromium 159.0.8154.6 / PyRoaring 1.2.0 / pytest 8.4.2。
 
 数仓版本完整测试：45 项全部通过（61.10 秒）。覆盖采集恢复、原始页与检查点原子性、分层发布、增量历史、完整快照门禁、幂等、同日冲突、乱序拒绝、空快照、来源隔离、失败审计、意外异常回滚、Bitmap/SQL 成员核验、报表和真实浏览器流水线。
 
